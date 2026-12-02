@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { NotFoundError } from '@browserbasehq/sdk'
 
 import { browserbase } from '@/lib/browserbase'
+import { getRunByBrowserSession } from '@/features/workflows/runs-data'
 
 // Proxies a Browserbase session's replay so the browser can play it back. The
 // retrieval needs the secret API key, so it can only happen server-side — the
@@ -39,6 +40,11 @@ export async function GET(
       sessionId,
     })
     return new Response('Pro plan required', { status: 403 })
+  }
+
+  // A recording belongs to the organization whose run created it.
+  if (!(await getRunByBrowserSession(orgId, sessionId))) {
+    return new Response('Not found', { status: 404 })
   }
 
   try {

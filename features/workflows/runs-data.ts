@@ -125,6 +125,35 @@ export async function getLastCompletedRun({
   return run
 }
 
+// Run ids and browser session ids reach the server from the client, so both
+// lookups are scoped to the organization: no row means "not yours".
+export async function getRunByTriggerId(orgId: string, triggerRunId: string) {
+  const [run] = await db
+    .select()
+    .from(runs)
+    .where(and(eq(runs.triggerRunId, triggerRunId), eq(runs.orgId, orgId)))
+
+  return run
+}
+
+export async function getRunByBrowserSession(
+  orgId: string,
+  browserbaseSessionId: string
+) {
+  const [run] = await db
+    .select()
+    .from(runs)
+    .where(
+      and(
+        eq(runs.browserbaseSessionId, browserbaseSessionId),
+        eq(runs.orgId, orgId)
+      )
+    )
+    .limit(1)
+
+  return run
+}
+
 export async function getRun(orgId: string, id: string) {
   const [run] = await db
     .select()

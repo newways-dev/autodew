@@ -14,7 +14,11 @@ import {
   setWorkflowSchedule,
 } from '@/features/workflows/data'
 import { premiumNodeTypes } from '@/features/workflows/lib/premium-nodes'
-import { listRuns, triggerWorkflowRun } from '@/features/workflows/runs-data'
+import {
+  getRunByTriggerId,
+  listRuns,
+  triggerWorkflowRun,
+} from '@/features/workflows/runs-data'
 import { scheduledWorkflowRunTask } from '@/features/workflows/tasks/scheduled-workflow-run'
 import { WorkflowGraph } from '@/lib/db/schema'
 
@@ -103,6 +107,10 @@ export async function runWorkflowAction({
     throw new Error('This workflow uses a Pro-only node.')
   }
 
+  if (!(await getWorkflow(orgId, id))) {
+    throw new Error('Workflow not found')
+  }
+
   try {
     await saveWorkflowGraph({ orgId, id, graph })
   } catch (error) {
@@ -143,6 +151,10 @@ export async function cancelWorkflowRunAction(runId: string) {
     runId,
   })
 
+  if (!(await getRunByTriggerId(orgId, runId))) {
+    throw new Error('Run not found')
+  }
+
   await triggerRuns.cancel(runId)
 
   Sentry.logger.info('Workflow run cancelled', { runId, orgId })
@@ -167,7 +179,11 @@ export async function setWorkflowScheduleAction({
   })
 
   const workflow = await getWorkflow(orgId, id)
-  const hasPremiumNode = workflow?.graph?.nodes.some((node) =>
+  if (!workflow) {
+    throw new Error('Workflow not found')
+  }
+
+  const hasPremiumNode = workflow.graph?.nodes.some((node) =>
     premiumNodeTypes.has(node.data.type)
   )
   if (hasPremiumNode && !has({ plan: 'pro' })) {

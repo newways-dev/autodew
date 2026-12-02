@@ -55,7 +55,8 @@ export async function notifyOnChange({
     from: 'onboarding@resend.dev',
     to,
     subject,
-    html: summary,
+    // Plain text: the summary is written by a model from scraped page content.
+    text: summary,
   })
 
   if (error || !data) {

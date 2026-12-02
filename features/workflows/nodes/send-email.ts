@@ -13,7 +13,8 @@ export async function sendEmail({
     from: 'onboarding@resend.dev',
     to,
     subject,
-    html: body,
+    // Plain text on purpose: the body can contain text scraped from a web page.
+    text: body,
   })
 
   // The Resend SDK returns { data, error } and does not throw on API errors.
