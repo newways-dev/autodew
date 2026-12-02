@@ -11,6 +11,83 @@ A visual, multiplayer workflow builder for AI-driven browser automation. Users c
 > [!NOTE]
 > A learning project. It started from a Code with Antonio course project (durable background jobs with Trigger.dev, AI agents via Stagehand's `act` / `extract` / `observe` / `agent`), and I've since extended it substantially on my own: persisted run history, cron scheduling, a change-detection/notification node with a choice of AI provider, a public landing page, and a first pass at test coverage. 50 commits span August 7 – September 2026.
 
+## Try it: two example workflows
+
+Both run on the [live demo](https://autodew.vercel.app) with the free plan. Nothing to install, no API keys.
+
+### Before you start
+
+1. Open [autodew.vercel.app](https://autodew.vercel.app) and sign up.
+2. When asked, create an organization (any name). Workflows belong to an organization.
+3. Click **New workflow**. The canvas opens with a **Start** node already on it.
+
+Where things are in the editor:
+
+```text
++-------------+--------------------------------+---------------------------+
+| Workflows   |                                | ...                 Run   |
+|             |            Canvas              | Toolbar  Editor  History  |
+| (your list) |   [Start]  [step]  [step]      | (add nodes, edit fields)  |
+|             +----------------+---------------+                           |
+|             | Runs and steps | Step output   |                           |
++-------------+----------------+---------------+---------------------------+
+```
+
+### Example 1: what is in the latest Next.js release
+
+```mermaid
+flowchart LR
+    A["Start"] --> B["Open URL<br/>Next.js releases on GitHub"] --> C["Extract<br/>version, date, three changes"]
+```
+
+1. In **Toolbar**, under **Actions**, click **Open URL**. The node appears in the middle of the canvas, so drag it to the right of **Start**.
+2. Go back to the **Toolbar** tab, click **Extract**, and drag that node to the right of **Open URL**.
+3. Connect them: drag from the handle on the right side of **Start** to the handle on the left side of **Open URL 1**. Do the same from **Open URL 1** to **Extract 1**.
+4. Click **Open URL 1**. In the **Editor** tab, paste into **URL**:
+
+   ```text
+   https://github.com/vercel/next.js/releases/latest
+   ```
+
+5. Click **Extract 1** and paste into **Instruction**:
+
+   ```text
+   Return the release version, the publish date and the three most important changes as short bullet points.
+   ```
+
+6. Press **Run**.
+
+**Result:** the panel under the canvas lists the run and its steps with live status. When it reads `completed`, click **Extract 1** there: the output shows the version, the date and three short bullet points. Drag the panel's top edge up for more room.
+
+### Example 2: what is new in AI
+
+```mermaid
+flowchart LR
+    A["Start"] --> B["Open URL<br/>MIT News, topic AI"] --> C["Extract<br/>five newest articles, explained"]
+```
+
+Create another workflow with the **+** next to **Workflows** in the left sidebar, then repeat the steps above with these two values.
+
+**URL** of **Open URL 1**:
+
+```text
+https://news.mit.edu/topic/artificial-intelligence2
+```
+
+**Instruction** of **Extract 1**:
+
+```text
+List the five most recent articles with their title and date. For each, add one plain-language sentence about what is new, using only what the page says.
+```
+
+**Result:** five recent articles with title, date and a one-sentence explanation. It reads a single source, so it mostly covers research at MIT, not the whole field.
+
+### Next: let it run by itself
+
+Open the **...** menu above the Toolbar, choose **Schedule…**, pick **Daily at 9:00 AM** and press **Set schedule**. Each run is then saved under the **History** tab. When you are done, use **Remove schedule** in the same dialog.
+
+The answers are written by a language model from whatever the page shows at that moment, so wording differs between runs and is worth checking against the source.
+
 ## What you can build with it
 
 A workflow is a directed graph with one Start node. Steps are described in plain language and resolved by the browser-automation engine at run time, so the same graph does not depend on CSS selectors.
